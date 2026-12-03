@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fake Job Offer Checker</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f5f3ff;--surface:#fff;--text:#1e1b3a;--muted:#6b6890;--line:#e4e0f7;--brand:#6d4aff;--brand2:#00c2ff;--ok:#12a36b;--warn:#f59e0b;--bad:#e5354a;--mark:#ffe1e5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e0c1f;--surface:#181532;--text:#efeeff;--muted:#a09dc8;--line:#2b2755;--mark:#5a1f2b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e0c1f;--surface:#181532;--text:#efeeff;--muted:#a09dc8;--line:#2b2755;--mark:#5a1f2b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55}
+.wrap{max-width:860px;margin:0 auto;padding:0 18px 40px}
+.hero{background:linear-gradient(135deg,#6d4aff,#00c2ff);color:#fff;padding:56px 18px 64px;text-align:center;border-radius:0 0 32px 32px}
+.hero h1{margin:8px 0 10px;font-size:clamp(28px,6vw,44px);line-height:1.1}
+.hero p{margin:0 auto;max-width:560px;opacity:.92}
+.badge{display:inline-block;background:rgba(255,255,255,.2);padding:5px 14px;border-radius:99px;font-size:13px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 10px 30px rgba(109,74,255,.12)}
+.checker{margin-top:-40px;position:relative;z-index:2}
+textarea{width:100%;min-height:170px;border:2px solid var(--line);border-radius:14px;padding:14px;font:inherit;background:var(--bg);color:var(--text);resize:vertical}
+textarea:focus{outline:none;border-color:var(--brand)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 20px}
+.go{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;font-weight:700;flex:1;min-width:160px}
+.chip{background:var(--bg);color:var(--text);border:1px solid var(--line);padding:8px 14px;font-size:14px}
+.lbl{font-size:14px;color:var(--muted);margin:0 0 8px}
+#result{display:none;margin-top:18px}
+.verdict{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.gauge{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;flex:none}
+.gauge div{width:92px;height:92px;border-radius:50%;background:var(--surface);display:grid;place-items:center;font-size:26px;font-weight:800}
+.vt{font-size:24px;font-weight:800;margin:0}
+.sub{color:var(--muted);margin:4px 0 0;font-size:14px}
+h3{margin:22px 0 10px;font-size:17px}
+.flag{display:flex;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bg);margin-bottom:8px;border-left:4px solid var(--bad);font-size:15px}
+.flag.good{border-color:var(--ok)}
+.flag b{display:block}
+.pill{display:inline-block;background:var(--mark);padding:3px 10px;border-radius:99px;font-size:13px;margin:0 6px 6px 0}
+#hl{white-space:pre-wrap;background:var(--bg);border-radius:12px;padding:12px;font-size:14px;max-height:220px;overflow:auto}
+mark{background:var(--mark);color:inherit;border-radius:4px;padding:0 2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:14px}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+.step .n{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;display:grid;place-items:center;font-weight:800;margin-bottom:8px}
+h2{margin:36px 0 4px;font-size:22px}
+.note{font-size:13px;color:var(--muted);margin-top:14px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:24px 18px}
+.tg{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:14px;background:rgba(255,255,255,.2);color:#fff;padding:8px 12px;border-radius:99px}
+</style>
+</head>
+<body>
+<header class="hero" style="position:relative">
+<button class="tg" id="tg" aria-label="Toggle theme">🌓</button>
+<span class="badge">🛡️ AI &amp; NLP · Job Scam Detection</span>
+<h1>Fake Job Offer Checker</h1>
+<p>Paste any job offer from email, WhatsApp, Telegram or a job portal and get an instant scam check with a confidence score and red flags.</p>
+</header>
+
+<main class="wrap">
+<section class="card checker">
+<p class="lbl">Paste the job offer text (title, description, salary, contact details)</p>
+<textarea id="in" placeholder="Example: Congratulations! You are selected for Data Entry job. Pay ₹2500 registration fee… contact on WhatsApp"></textarea>
+<div class="row">
+<button class="go" id="go">🔍 Check this offer</button>
+<button class="chip" id="s1">Try fake sample</button>
+<button class="chip" id="s2">Try genuine sample</button>
+<button class="chip" id="clr">Clear</button>
+</div>
+
+<div id="result">
+<div class="verdict">
+<div class="gauge" id="g"><div id="gp">0%</div></div>
+<div><p class="vt" id="vt"></p><p class="sub" id="vs"></p></div>
+</div>
+<h3>🚩 Red flags &amp; signals found</h3>
+<div id="flags"></div>
+<h3>🔤 Influential words</h3>
+<div id="words"></div>
+<h3>📝 Highlighted text</h3>
+<div id="hl"></div>
+<p class="note">This is a screening aid, not a guarantee. Always verify the company on its official website and never pay money to get a job.</p>
+</div>
+</section>
+
+<h2>How it works</h2>
+<div class="grid">
+<div class="step"><div class="n">1</div><b>Paste</b><br><span class="sub">Add the job offer text you received.</span></div>
+<div class="step"><div class="n">2</div><b>Preprocess</b><br><span class="sub">Text is cleaned and scanned for scam patterns.</span></div>
+<div class="step"><div class="n">3</div><b>Score</b><br><span class="sub">Weighted signals give a fake-probability.</span></div>
+<div class="step"><div class="n">4</div><b>Explain</b><br><span class="sub">See confidence, flags and highlighted words.</span></div>
+</div>
+
+<h2>Stay safe: golden rules</h2>
+<div class="card" style="margin-top:12px">
+<div class="flag good"><span>✅</span><span>A real employer never asks for registration, training or security fees.</span></div>
+<div class="flag good"><span>✅</span><span>Genuine offers come from a company domain email, not Gmail or Yahoo.</span></div>
+<div class="flag good"><span>✅</span><span>Never share OTP, bank details or Aadhaar before a verified joining.</span></div>
+<div class="flag good"><span>✅</span><span>Search the company, check reviews and call the official HR number.</span></div>
+</div>
+</main>
+
+<footer>
+Rajarajeswari College of Engineering · Dept. of ISE · Innovation Design Thinking (B25IDL108)<br>
+Team: Sahana (1RF26IS052-T) &amp; Nayana (1RF26IS054-T) · Guide: Dr. D. Sivakumar
+</footer>
+
+<script>
+var RULES=[
+{n:"Asks for fee / payment",w:4,t:"Real employers do not charge registration, training or kit fees.",r:/(registration|training|security|processing|joining|kit|refundable)\s*(fee|fees|deposit|amount|charges?)|pay\s*(rs\.?|₹|inr)?\s*\d+|deposit/gi},
+{n:"Requests bank / ID details",w:3,t:"Sensitive details requested before any verified hiring.",r:/bank (account|details)|aadhaar|aadhar|pan card|\botp\b|\bcvv\b|account number|upi/gi},
+{n:"Free email contact",w:2,t:"Company mail should use its own domain, not a free email ID.",r:/[\w.+-]+@(gmail|yahoo|hotmail|outlook|rediffmail)\.\w+/gi},
+{n:"WhatsApp / Telegram only contact",w:2,t:"Scammers avoid official channels.",r:/whats\s?app|telegram|\bdm\b/gi},
+{n:"No interview / instant selection",w:3,t:"Genuine hiring has an interview or assessment.",r:/no interview|without interview|directly selected|you are selected|you have been selected|congratulations/gi},
+{n:"Unrealistic salary",w:2,t:"Very high pay for little work is a classic bait.",r:/earn\s*(up to\s*)?(rs\.?|₹)?\s*\d{4,}\s*(per|\/)\s*(day|week)|(₹|rs\.?)\s*\d{2,3},?\d{3}\s*(per|\/)\s*(week|day)|lakhs? (per|a) month|easy money|daily payment/gi},
+{n:"Urgency pressure",w:1.5,t:"Pressure to act fast so you do not verify.",r:/limited (seats|vacanc\w+)|apply (now|immediately)|urgent(ly)?|hurry|last date today|within 24 hours/gi},
+{n:"No experience / guaranteed job",w:2,t:"Too-good-to-be-true promises.",r:/100% (placement|guarantee\w*)|guaranteed (job|placement)|no experience (needed|required)|no skills|work from home\s*(job)?\s*for all/gi},
+{n:"Formal interview process",w:-1.5,t:"Mentions an interview or assessment round.",r:/interview|technical round|aptitude|assessment|hr round/gi},
+{n:"Official domain email",w:-1.5,t:"Contact email appears to use a company domain.",r:/[\w.+-]+@(?!(gmail|yahoo|hotmail|outlook|rediffmail)\.)[\w-]+\.(com|in|org|co\.in|io)/gi},
+{n:"Clear responsibilities / qualifications",w:-1.2,t:"Describes real duties and requirements.",r:/responsibilit\w+|qualification|requirements?|bachelor|b\.?e\b|b\.?tech|years? of experience/gi},
+{n:"Company website mentioned",w:-1,t:"Points to an official website.",r:/https?:\/\/[\w.-]+|www\.[\w.-]+/gi}
+];
+var S1="Congratulations! You are selected for Data Entry work from home. No interview, no experience needed. Earn ₹5000 per day easily. Pay ₹2500 refundable registration fee and share your bank account details and Aadhaar. Apply immediately, limited seats. Contact hrjobs2026@gmail.com or WhatsApp 98XXXXXX10.";
+var S2="Software Engineer Trainee at Acme Technologies, Bengaluru. Responsibilities: develop and test web applications. Qualification: B.E/B.Tech in CS or IS, 0-1 years of experience. Selection: online aptitude test followed by technical round and HR round. Apply at https://careers.acme.com or write to careers@acme.com.";
+var $=function(i){return document.getElementById(i)};
+function esc(s){return s.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function run(){
+var txt=$("in").value.trim();
+if(txt.length<20){alert("Please paste a longer job offer (at least a few sentences).");return}
+var sum=-1.5,found=[],spans=[],words={};
+RULES.forEach(function(rule){
+rule.r.lastIndex=0;var m,c=0;
+while((m=rule.r.exec(txt))){c++;if(rule.w>0)spans.push([m.index,m.index+m[0].length]);if(rule.w>0)words[m[0].toLowerCase().slice(0,30)]=1;if(m[0].length===0)rule.r.lastIndex++}
+if(c){var add=rule.w*Math.min(c,2)/ (rule.w>0?1.4:1.2);sum+=add;found.push(rule)}
+});
+var p=1/(1+Math.exp(-(sum-0.5)));
+var pct=Math.round(p*100);
+var col,title,sub;
+if(p>=.7){col="var(--bad)";title="⚠️ Likely FAKE";sub="Do not pay money or share personal details."}
+else if(p>=.4){col="var(--warn)";title="🤔 Suspicious";sub="Verify the company independently before proceeding."}
+else{col="var(--ok)";title="✅ Likely Genuine";sub="Still verify the company on its official website."}
+$("g").style.background="conic-gradient("+col+" "+pct+"%,var(--line) 0)";
+$("gp").textContent=pct+"%";$("gp").style.color=col;
+$("vt").textContent=title;$("vt").style.color=col;
+$("vs").textContent="Fake probability "+pct+"% · "+sub;
+var fh="";
+found.forEach(function(r){fh+='<div class="flag'+(r.w<0?' good':'')+'"><span>'+(r.w<0?'✅':'🚩')+'</span><span><b>'+r.n+'</b>'+r.t+'</span></div>'});
+$("flags").innerHTML=fh||'<div class="flag good"><span>✅</span><span>No known scam patterns detected.</span></div>';
+var wk=Object.keys(words).slice(0,12);
+$("words").innerHTML=wk.length?wk.map(function(w){return'<span class="pill">'+esc(w)+'</span>'}).join(""):'<span class="sub">No suspicious words found.</span>';
+spans.sort(function(a,b){return a[0]-b[0]});
+var out="",pos=0;
+spans.forEach(function(s){if(s[0]<pos)return;out+=esc(txt.slice(pos,s[0]))+"<mark>"+esc(txt.slice(s[0],s[1]))+"</mark>";pos=s[1]});
+$("hl").innerHTML=out+esc(txt.slice(pos));
+$("result").style.display="block";
+$("result").scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("go").onclick=run;
+$("s1").onclick=function(){$("in").value=S1;run()};
+$("s2").onclick=function(){$("in").value=S2;run()};
+$("clr").onclick=function(){$("in").value="";$("result").style.display="none"};
+$("tg").onclick=function(){var r=document.documentElement,d=getComputedStyle(r).colorScheme==="dark"||r.dataset.theme==="dark";r.dataset.theme=d?"light":"dark"};
+</script>
+</body>
+</html>
